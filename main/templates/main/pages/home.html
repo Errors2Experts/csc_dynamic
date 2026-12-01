@@ -343,7 +343,15 @@ function homeValidateName(input) {
 }
 function homeValidateEmail(input) {
   var error = document.getElementById("homeEmailError");
-  var value = input.value.replace(/[^A-Za-z0-9@._%+-]/g, ""); input.value = value;
+  // remove invalid characters
+  var value = input.value.replace(/[^A-Za-z0-9@._%+-]/g, "");
+  // allow only ONE @, and no numbers after @
+  var i = value.indexOf("@");
+  if (i !== -1) value = value.slice(0, i + 1) + value.slice(i + 1).replace(/[@0-9]/g, "");
+  value = value.slice(0, 40);
+  var tooLong = value.length === 40;
+  input.value = value;
+
   if (value === "") error.textContent = "";
   else if (value.indexOf("@") === -1) error.textContent = "Email must contain @";
   else if ((value.match(/@/g) || []).length > 1) error.textContent = "Only one @ is allowed";
@@ -351,10 +359,18 @@ function homeValidateEmail(input) {
   else if (/@$/.test(value) || /@[^A-Za-z0-9]/.test(value)) error.textContent = "Enter your domain name after @ (e.g. gmail)";
   else if (!/@[^@]*\.[^@]*$/.test(value)) error.textContent = "Add a dot after the domain (e.g. gmail.com)";
   else if (!HOME_EMAIL_REGEX.test(value)) error.textContent = "Email must end with .com, .in, .co.in, .edu.in, .org, .net etc.";
-  else error.textContent = "";
+  else error.textContent = tooLong ? "Maximum 40 characters allowed" : "";
 }
 document.addEventListener('DOMContentLoaded', function () {
   var form = document.getElementById('homeContactForm'); if (!form) return;
+
+  // Enter key press panna form submit aagakoodadhu (name, email)
+  ['homeName', 'homeEmail'].forEach(function (id) {
+    document.getElementById(id).addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') e.preventDefault();
+    });
+  });
+
   form.addEventListener('submit', function (e) {
     var name = document.getElementById("homeName").value.trim(), email = document.getElementById("homeEmail").value.trim(), msg = document.getElementById("homeMessage").value.trim(), ok = true;
     if (!/^[A-Za-z ]{1,40}$/.test(name)) { document.getElementById("homeNameError").textContent = "Enter a valid name (alphabets and spaces only, max 40 characters)"; ok = false; }

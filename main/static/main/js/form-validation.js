@@ -1,16 +1,27 @@
 document.addEventListener('DOMContentLoaded', function () {
 
-    // Exact same email pattern as the contact page
     var EMAIL_REGEX = /^[A-Za-z0-9]+([._%+-][A-Za-z0-9]+)*@([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\.)+(com|in|org|net|edu|gov|info|biz|io|co|us|uk|ai)$/i;
 
     var LIMITS = {
         name:   { max: 40, msg: 'Invalid: maximum 40 characters allowed' },
-        mobile: { max: 10, msg: 'Invalid: only 10 digits allowed' }
+        mobile: { max: 10, msg: 'Invalid: only 10 digits allowed' },
+        email:  { max: 40, msg: 'Invalid: maximum 40 characters allowed' }
     };
 
-    // Characters removed while typing (same as contact page)
+    // Characters removed while typing
     var FILTERS = {
-        email: /[^A-Za-z0-9@._%+-]/g
+        email: function (s) {
+            //  remove invalid characters
+            s = s.replace(/[^A-Za-z0-9@._%+-]/g, '');
+            // allow only ONE @, and no numbers after @
+            var i = s.indexOf('@');
+            if (i !== -1) {
+                var local = s.slice(0, i + 1);
+                var domain = s.slice(i + 1).replace(/[@0-9]/g, '');
+                s = local + domain;
+            }
+            return s;
+        }
     };
 
     var rules = {
@@ -28,7 +39,7 @@ document.addEventListener('DOMContentLoaded', function () {
             return '';
         },
 
-        // Exact same checks and messages as the contact page validateEmail()
+        
         email: function (v) {
             if (v === '') return '';
             if (v.indexOf('@') === -1) return 'Email must contain @';
@@ -68,7 +79,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         input.addEventListener('input', function () {
             if (FILTERS[type]) {
-                var clean = input.value.replace(FILTERS[type], '');
+                var clean = FILTERS[type](input.value);
                 if (clean !== input.value) input.value = clean;
             }
 
@@ -80,11 +91,20 @@ document.addEventListener('DOMContentLoaded', function () {
                 hitLimit = true;
             }
 
+            // email: show the message as soon as 40 characters are completed
+            if (type === 'email' && input.value.length === LIMITS.email.max) hitLimit = true;
+
             var ok = check(false);
             if (hitLimit && ok) show(limit.msg);
         });
 
         input.addEventListener('blur', function () { check(true); });
+
+        // Enter key press panna form submit aagakoodadhu
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') e.preventDefault();
+        });
+
         checks.push({ form: input.form, run: function () { return check(true); } });
     });
 
