@@ -1,14 +1,16 @@
 document.addEventListener('DOMContentLoaded', function () {
 
-    var TLDS = [
-        '.com', '.in', '.co.in', '.org', '.net', '.edu', '.edu.in',
-        '.ac.in', '.org.in', '.net.in', '.gov.in', '.info', '.co', '.io', '.me'
-    ];
+    // Exact same email pattern as the contact page
+    var EMAIL_REGEX = /^[A-Za-z0-9]+([._%+-][A-Za-z0-9]+)*@([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\.)+(com|in|org|net|edu|gov|info|biz|io|co|us|uk|ai)$/i;
 
     var LIMITS = {
         name:   { max: 40, msg: 'Invalid: maximum 40 characters allowed' },
-        mobile: { max: 10, msg: 'Invalid: only 10 digits allowed' },
-        email:  { max: 100, msg: 'Invalid: maximum 100 characters allowed' }
+        mobile: { max: 10, msg: 'Invalid: only 10 digits allowed' }
+    };
+
+    // Characters removed while typing (same as contact page)
+    var FILTERS = {
+        email: /[^A-Za-z0-9@._%+-]/g
     };
 
     var rules = {
@@ -26,14 +28,16 @@ document.addEventListener('DOMContentLoaded', function () {
             return '';
         },
 
+        // Exact same checks and messages as the contact page validateEmail()
         email: function (v) {
-            v = v.toLowerCase();
             if (v === '') return '';
-            if (!/^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(v) || v.indexOf('..') !== -1) {
-                return 'Invalid email address';
-            }
-            var ok = TLDS.some(function (t) { return v.endsWith(t); });
-            return ok ? '' : 'Invalid: use an ending like .com, .in, .org or .edu';
+            if (v.indexOf('@') === -1) return 'Email must contain @';
+            if ((v.match(/@/g) || []).length > 1) return 'Only one @ is allowed';
+            if (/^@/.test(v) || /^[._%+-]/.test(v)) return 'Enter letters or numbers before @';
+            if (/@$/.test(v) || /@[^A-Za-z0-9]/.test(v)) return 'Enter your domain name after @ (e.g. gmail)';
+            if (!/@[^@]*\.[^@]*$/.test(v)) return 'Add a dot after the domain (e.g. gmail.com)';
+            if (!EMAIL_REGEX.test(v)) return 'Email must end with .com, .in, .co.in, .edu.in, .org, .net etc.';
+            return '';
         }
     };
 
@@ -63,6 +67,11 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         input.addEventListener('input', function () {
+            if (FILTERS[type]) {
+                var clean = input.value.replace(FILTERS[type], '');
+                if (clean !== input.value) input.value = clean;
+            }
+
             var limit = LIMITS[type];
             var hitLimit = false;
 
@@ -76,13 +85,15 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         input.addEventListener('blur', function () { check(true); });
-        checks.push(function () { return check(true); });
+        checks.push({ form: input.form, run: function () { return check(true); } });
     });
 
     document.querySelectorAll('form').forEach(function (form) {
         form.addEventListener('submit', function (e) {
             var allOk = true;
-            checks.forEach(function (run) { if (!run()) allOk = false; });
+            checks.forEach(function (c) {
+                if (c.form === form && !c.run()) allOk = false;
+            });
             if (!allOk) e.preventDefault();
         });
     });
