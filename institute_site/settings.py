@@ -168,12 +168,11 @@ EMAIL_HOST          = 'smtp.gmail.com'
 EMAIL_PORT          = 587
 EMAIL_USE_TLS       = True
 EMAIL_USE_SSL = False
-# EMAIL_HOST_USER     = os.environ.get('EMAIL_HOST_USER', 'annanagarcsc2024@gmail.com')
-EMAIL_HOST_USER     = os.environ.get('EMAIL_HOST_USER', 'subanagalingam.dev@gmail.com')
+EMAIL_HOST_USER     = os.environ.get('EMAIL_HOST_USER', 'annanagarcsc2024@gmail.com')
 # Gmail App Password. Prefer setting EMAIL_HOST_PASSWORD as an environment variable
 # and regenerate this password in your Google account (it was stored in the code).
 # EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', 'koihojfvzhpwjsvm')
-EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', 'gbpizzfchwyjzepg')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', 'bzhztfwxfpgnuldk')
 EMAIL_TIMEOUT = 30
 DEFAULT_FROM_EMAIL  = EMAIL_HOST_USER
 
